@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Atelier — Neural Style Studio</title>
+  <meta name="description" content="Repaint any photo in the style of any artwork. Runs instantly in your browser, or connect a Colab GPU for high-quality results." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121418'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23f08a5d'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#101216" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#stage">Skip to result</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.7" fill="currentColor"/><circle cx="15" cy="9" r="1.7" fill="var(--accent)"/><circle cx="9.5" cy="15" r="1.7" fill="var(--accent-2)"/></svg>
+      </span>
+      <div class="brand-text">
+        <strong>Atelier</strong>
+        <span>Neural Style Studio</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="seg" role="radiogroup" aria-label="Stylization engine">
+        <button class="seg-btn is-active" id="engineBrowser" role="radio" aria-checked="true" data-engine="browser">
+          <span class="seg-dot"></span>Browser
+        </button>
+        <button class="seg-btn" id="engineColab" role="radio" aria-checked="false" data-engine="colab">
+          <span class="seg-dot"></span>Colab&nbsp;HQ
+        </button>
+      </div>
+      <button class="icon-btn" id="settingsBtn" aria-label="Connect Colab backend" title="Connect Colab backend">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>
+      </button>
+      <a class="icon-btn" id="repoLink" href="https://github.com/shradha-khapra/ai-nst-project" target="_blank" rel="noopener" aria-label="Source on GitHub" title="Source on GitHub">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5Z"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel" aria-label="Controls">
+      <div class="panel-scroll">
+        <section class="group">
+          <h2 class="group-title">Inputs</h2>
+
+          <div class="dropzone" id="dzContent" tabindex="0" role="button" aria-label="Add content photo">
+            <input type="file" id="fileContent" accept="image/*" hidden />
+            <img class="dz-img" id="imgContent" alt="" hidden />
+            <div class="dz-empty">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="m21 15-5-5L5 21"/></svg>
+              <span class="dz-label">Content photo</span>
+              <span class="dz-hint">Drop, paste, or click</span>
+            </div>
+            <button class="dz-clear" data-target="content" aria-label="Remove content photo" hidden>&times;</button>
+          </div>
+
+          <button class="link-btn" id="webcamBtn" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M23 7l-7 5 7 5V7Z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            Use webcam
+          </button>
+
+          <div class="dropzone" id="dzStyle" tabindex="0" role="button" aria-label="Add style image">
+            <input type="file" id="fileStyle" accept="image/*" hidden />
+            <img class="dz-img" id="imgStyle" alt="" hidden />
+            <div class="dz-empty">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a9 9 0 1 0 0 18c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.5-1.1-.3-.3-.5-.7-.5-1.1 0-.8.7-1.3 1.5-1.3H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="11.5" r="1"/></svg>
+              <span class="dz-label">Style image</span>
+              <span class="dz-hint">Drop, paste, or pick below</span>
+            </div>
+            <button class="dz-clear" data-target="style" aria-label="Remove style image" hidden>&times;</button>
+          </div>
+
+          <div class="presets" id="presets" aria-label="Preset styles"></div>
+
+          <button class="link-btn" id="blendToggle" type="button" aria-expanded="false">
+            <span class="link-plus">+</span> Blend a second style
+          </button>
+
+          <div class="blend-panel" id="blendPanel" hidden>
+            <div class="dropzone dropzone-sm" id="dzStyleB" tabindex="0" role="button" aria-label="Add second style image">
+              <input type="file" id="fileStyleB" accept="image/*" hidden />
+              <img class="dz-img" id="imgStyleB" alt="" hidden />
+              <div class="dz-empty">
+                <span class="dz-label">Style B</span>
+                <span class="dz-hint">Drop or pick a preset</span>
+              </div>
+              <button class="dz-clear" data-target="styleB" aria-label="Remove second style" hidden>&times;</button>
+            </div>
+            <div class="control">
+              <div class="control-head">
+                <label for="blend">Blend</label>
+                <output id="blendOut">A 50% · B 50%</output>
+              </div>
+              <input type="range" id="blend" min="0" max="100" value="50" />
+            </div>
+          </div>
+        </section>
+
+        <section class="group">
+          <h2 class="group-title">Controls</h2>
+
+          <div class="control">
+            <div class="control-head">
+              <label for="strength">Style strength</label>
+              <output id="strengthOut">85%</output>
+            </div>
+            <input type="range" id="strength" min="0" max="100" value="85" />
+          </div>
+
+          <div class="control">
+            <div class="control-head">
+              <label for="resolution">Output size</label>
+            </div>
+            <select id="resolution">
+              <option value="384">Fast · 384px</option>
+              <option value="512" selected>Balanced · 512px</option>
+              <option value="720">Detailed · 720px</option>
+              <option value="1024">Max · 1024px</option>
+            </select>
+          </div>
+
+          <label class="switch">
+            <input type="checkbox" id="preserveColor" />
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            <span class="switch-label">Preserve original colors</span>
+          </label>
+
+          <div class="colab-only" hidden>
+            <div class="control">
+              <div class="control-head">
+                <label for="steps">Refinement steps</label>
+                <output id="stepsOut">200</output>
+              </div>
+              <input type="range" id="steps" min="50" max="500" step="25" value="200" />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="panel-footer">
+        <button class="btn btn-ghost" id="swapBtn" title="Swap content and style">Swap</button>
+        <button class="btn btn-primary" id="runBtn" disabled>
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span class="btn-text">Stylize</span>
+        </button>
+      </div>
+    </aside>
+
+    <section class="stage" id="stage" aria-label="Result">
+      <div class="stage-inner">
+        <div class="result-frame" id="resultFrame" data-state="empty">
+          <!-- empty state -->
+          <div class="empty-state" id="emptyState">
+            <div class="empty-glow" aria-hidden="true"></div>
+            <h1>Repaint a photo in any style</h1>
+            <p>Add a content photo and a style image. Atelier blends them with a neural network, right here in your browser.</p>
+            <ol class="empty-steps">
+              <li><span>1</span> Drop a photo you want to restyle</li>
+              <li><span>2</span> Pick a painting or pattern as the style</li>
+              <li><span>3</span> Hit Stylize and download the result</li>
+            </ol>
+          </div>
+
+          <!-- compare view -->
+          <div class="compare" id="compare" hidden>
+            <img class="compare-base" id="compareBefore" alt="Original photo" />
+            <div class="compare-top" id="compareTop">
+              <img class="compare-after" id="compareAfter" alt="Stylized result" />
+            </div>
+            <div class="compare-handle" id="compareHandle" role="slider" aria-label="Compare before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+              <span class="compare-grip"></span>
+            </div>
+            <span class="compare-tag compare-tag-left">Original</span>
+            <span class="compare-tag compare-tag-right">Stylized</span>
+          </div>
+
+          <!-- live webcam canvas -->
+          <canvas class="live-canvas" id="liveCanvas" hidden></canvas>
+          <span class="fps-badge" id="fpsBadge" hidden>0 fps</span>
+
+          <!-- progress overlay -->
+          <div class="progress-overlay" id="progressOverlay" hidden>
+            <div class="progress-card">
+              <div class="progress-ring" aria-hidden="true"></div>
+              <p id="progressText">Warming up the model…</p>
+              <div class="progress-bar"><span id="progressFill"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-toolbar">
+          <span class="badge" id="engineBadge" hidden></span>
+          <div class="spacer"></div>
+          <button class="btn btn-secondary" id="stopLiveBtn" hidden>Stop live</button>
+          <button class="btn btn-ghost" id="resetViewBtn" hidden>Reset compare</button>
+          <button class="btn btn-primary" id="downloadBtn" hidden>Download PNG</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Colab connect dialog -->
+  <dialog class="dialog" id="colabDialog">
+    <form method="dialog" class="dialog-body">
+      <h3>Connect Colab GPU</h3>
+      <p class="dialog-lead">Run the companion notebook's last cell, copy the public URL it prints, and paste it here. Atelier will route Colab&nbsp;HQ jobs to it.</p>
+      <label class="field">
+        <span>Public backend URL</span>
+        <input type="url" id="colabUrl" placeholder="https://xxxx-xx-xx.ngrok-free.app" inputmode="url" autocomplete="off" />
+      </label>
+      <p class="dialog-status" id="colabStatus" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" value="cancel" formnovalidate>Close</button>
+        <button class="btn btn-secondary" id="colabTestBtn" type="button">Test connection</button>
+        <button class="btn btn-primary" id="colabSaveBtn" value="save" formnovalidate>Save &amp; use</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Webcam dialog -->
+  <dialog class="dialog" id="camDialog">
+    <div class="dialog-body">
+      <h3>Webcam</h3>
+      <p class="dialog-lead">Snapshot a frame as your content photo, or stylize the live stream in real time (pick a style first).</p>
+      <div class="cam-wrap">
+        <video id="camVideo" autoplay playsinline muted></video>
+      </div>
+      <p class="dialog-status" id="camStatus" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" id="camCloseBtn" type="button">Close</button>
+        <button class="btn btn-secondary" id="camSnapBtn" type="button">Snapshot to content</button>
+        <button class="btn btn-primary" id="camLiveBtn" type="button">Go live</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
